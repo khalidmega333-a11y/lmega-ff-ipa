@@ -12,7 +12,7 @@ targets:
     info:
       path: LMEGAFF/Info.plist
       properties:
-        CFBundleDisplayName: LMEGA FF
+        CFBundleDisplayName: Lmega - sensi pro
         UILaunchStoryboardName: LaunchScreen
         CFBundleName: LMEGAFF
         UIApplicationSceneManifest:
@@ -24,8 +24,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.lmegax.lmega-ff
-        MARKETING_VERSION: "1.3"
-        CURRENT_PROJECT_VERSION: "4"
+        MARKETING_VERSION: "1.4"
+        CURRENT_PROJECT_VERSION: "5"
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_VERSION: "5.0"
