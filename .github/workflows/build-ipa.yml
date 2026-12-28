@@ -17,13 +17,15 @@ jobs:
 
       - name: Arrange project files
         run: |
-          mkdir -p LMEGAFF/Assets.xcassets/AppIcon.appiconset
+          mkdir -p LMEGAFF/Assets.xcassets/AppIcon.appiconset LMEGAFF/Assets.xcassets/LaunchLogo.imageset
           mv LMEGAFFApp.swift ContentView.swift LMEGAFF/
           mv index.html LaunchScreen.storyboard LMEGAFF/ 2>/dev/null || true
           mv AppIconContents.json LMEGAFF/Assets.xcassets/AppIcon.appiconset/Contents.json
           mv AssetsContents.json LMEGAFF/Assets.xcassets/Contents.json
           base64 --decode -i icon-1024.base64 -o /tmp/icon-1024.jpg
           sips -s format png /tmp/icon-1024.jpg --out LMEGAFF/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+          mv LaunchLogoContents.json LMEGAFF/Assets.xcassets/LaunchLogo.imageset/Contents.json
+          cp LMEGAFF/Assets.xcassets/AppIcon.appiconset/icon-1024.png LMEGAFF/Assets.xcassets/LaunchLogo.imageset/launch-logo.png
 
       - name: Install XcodeGen
         run: brew install xcodegen
