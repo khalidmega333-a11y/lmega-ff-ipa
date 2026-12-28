@@ -24,6 +24,7 @@ jobs:
           mv AssetsContents.json LMEGAFF/Assets.xcassets/Contents.json
           base64 --decode -i icon-1024.base64 -o /tmp/icon-1024.jpg
           sips -s format png /tmp/icon-1024.jpg --out LMEGAFF/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+          for px in 40 58 60 80 87 120 180; do sips -z $px $px LMEGAFF/Assets.xcassets/AppIcon.appiconset/icon-1024.png --out LMEGAFF/Assets.xcassets/AppIcon.appiconset/icon-$px.png; done
           mv LaunchLogoContents.json LMEGAFF/Assets.xcassets/LaunchLogo.imageset/Contents.json
           cp LMEGAFF/Assets.xcassets/AppIcon.appiconset/icon-1024.png LMEGAFF/Assets.xcassets/LaunchLogo.imageset/launch-logo.png
 
