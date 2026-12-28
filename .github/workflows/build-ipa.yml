@@ -19,6 +19,7 @@ jobs:
         run: |
           mkdir -p LMEGAFF/Assets.xcassets/AppIcon.appiconset
           mv LMEGAFFApp.swift ContentView.swift LMEGAFF/
+          mv index.html LMEGAFF/ 2>/dev/null || true
           mv AppIconContents.json LMEGAFF/Assets.xcassets/AppIcon.appiconset/Contents.json
           mv AssetsContents.json LMEGAFF/Assets.xcassets/Contents.json
           base64 --decode -i icon-1024.base64 -o /tmp/icon-1024.jpg
