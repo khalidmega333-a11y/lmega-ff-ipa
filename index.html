@@ -65,6 +65,10 @@ nav button{flex:1;background:none;border:0;color:#888;font-size:13px;font-weight
 nav button.on{color:#fff;background:linear-gradient(135deg,#ff0028,#a3001a)}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:#1d1d1d;border:1px solid #ff0028;color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:20;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%)}
+
+#touchLab{width:100%;height:260px;background:#0a0a0a;border:1px solid #2a2a2a;border-radius:16px;touch-action:none;display:block}
+.labstats{display:flex;gap:10px;margin-top:10px}.labstats div{flex:1;background:#161616;border-radius:12px;padding:10px;text-align:center}.labstats b{display:block;font-size:18px}.labstats span{font-size:11px;color:#888;text-transform:uppercase}
+.wifi{display:flex;gap:10px;margin:12px 0}.wifi div{flex:1;background:#161616;border-radius:12px;padding:12px 6px;text-align:center}.wifi b{display:block;font-size:20px;color:#ff3355}.wifi span{font-size:11px;color:#888;text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -120,6 +124,41 @@ nav button.on{color:#fff;background:linear-gradient(135deg,#ff0028,#a3001a)}
           <li>Remove your case if the phone gets hot</li>
         </ul>
       </div>
+
+      <div class="card">
+        <h2>Control Sliders</h2>
+        <p>Set your touch controls from 0 to 100, then test them below.</p>
+        <div id="ctrlSliders"></div>
+      </div>
+      <div class="card">
+        <h2>Touch Test Lab</h2>
+        <p>Swipe and draw with your finger to test your touch.</p>
+        <canvas id="touchLab"></canvas>
+        <div class="labstats">
+          <div><b id="labSwipes">0</b><span>Swipes</span></div>
+          <div><b id="labSpeed">0</b><span>px / sec</span></div>
+          <div><b id="labTaps">0</b><span>Taps</span></div>
+        </div>
+        <button class="btn ghost" style="margin-top:12px" onclick="clearLab()">CLEAR</button>
+      </div>
+      <div class="card">
+        <h2>WiFi Speed + Boost</h2>
+        <p>Measure your connection speed and ping. Needs internet.</p>
+        <div class="wifi">
+          <div><b id="wifiDown">--</b><span>Download Mbps</span></div>
+          <div><b id="wifiUp">--</b><span>Upload Mbps</span></div>
+          <div><b id="wifiPing">--</b><span>Ping ms</span></div>
+        </div>
+        <button class="btn big" onclick="runWifi()">&#128246; WIFI BOOST</button>
+        <div class="progress" id="wifiBar"><i></i></div>
+        <div class="status" id="wifiStatus"></div>
+        <ul class="tips" id="wifiTips" style="display:none">
+          <li>Use <b>5 GHz</b> WiFi and stay close to the router</li>
+          <li>Turn off downloads and other devices while playing</li>
+          <li>Restart the router if ping is over <b>80 ms</b></li>
+          <li>Free Fire &rarr; Settings: turn on <b>High FPS</b> mode</li>
+        </ul>
+      </div>
     </section>
 
     <!-- SENSI -->
@@ -160,6 +199,11 @@ nav button.on{color:#fff;background:linear-gradient(135deg,#ff0028,#a3001a)}
         <p>Daily Free Fire sensi, HUD codes and headshot tips on TikTok.</p>
         <button class="btn" onclick="openLink('https://www.tiktok.com/@lmegax_')">&#9835; @lmegax_ on TikTok</button>
       </div>
+      <div class="card">
+        <h2>Contact LMEGA</h2>
+        <p>Want to talk to LMEGA? Message him on Discord.</p>
+        <button class="btn" onclick="copyText('lmegax3','Discord username copied!')">&#128172; @lmegax3 on Discord</button>
+      </div>
     </section>
   </main>
 
@@ -193,7 +237,7 @@ function openLink(u){window.open(u,'_blank')}
 
 function unlock(){
   var v=document.getElementById('keyInput').value.trim();
-  if(v===KEY){try{localStorage.setItem('lmega_unlocked','1')}catch(e){} enter()}
+  if(v===KEY){enter()}
   else document.getElementById('keyErr').textContent="Wrong key, try again.";
 }
 function enter(){
@@ -201,8 +245,8 @@ function enter(){
   document.getElementById('app').style.display='block';
   detectDevice(); measureFPS();
 }
-try{if(localStorage.getItem('lmega_unlocked')==='1')enter()}catch(e){}
 document.getElementById('keyInput').addEventListener('keydown',function(e){if(e.key==='Enter')unlock()});
+document.addEventListener('visibilitychange',function(){if(document.hidden){document.getElementById('app').style.display='none';document.getElementById('keyScreen').style.display='flex';document.getElementById('keyInput').value='';document.getElementById('keyErr').textContent='';}});
 
 function detectDevice(){
   var ua=navigator.userAgent,m=ua.match(/OS (\d+)[_.](\d+)/);
@@ -235,7 +279,7 @@ function runBoost(){
     "Boost active \u2713 Keep the app open, then switch to Free Fire.");
 }
 function runOptimize(){
-  try{var u=localStorage.getItem('lmega_unlocked');localStorage.clear();if(u)localStorage.setItem('lmega_unlocked',u)}catch(e){}
+  try{localStorage.clear()}catch(e){}
   runSteps('optBar','optStatus',
     ["Clearing app cache\u2026","Checking storage tips\u2026","Preparing best settings\u2026"],
     "Optimized \u2713 Apply the settings below:");
@@ -287,6 +331,68 @@ for(var s=1;s<=5;s++){(function(n){
 })(s)}
 
 renderPlayers();renderSliders();
+
+var CTRL=[["Touch Sensitivity",50],["Tap Speed",50],["Swipe Acceleration",50]];
+try{var savedCtrl=JSON.parse(localStorage.getItem('lmega_ctrl'));if(savedCtrl&&savedCtrl.length===3)CTRL.forEach(function(c,i){c[1]=savedCtrl[i]})}catch(e){}
+function renderCtrl(){
+  var html="";
+  CTRL.forEach(function(c,i){
+    html+='<div class="slider"><label>'+c[0]+'<b id="cv'+i+'">'+c[1]+'</b></label>'+
+      '<input type="range" min="0" max="100" value="'+c[1]+'" oninput="setCtrl('+i+',this.value)"></div>';
+  });
+  document.getElementById('ctrlSliders').innerHTML=html;
+}
+function setCtrl(i,v){CTRL[i][1]=+v;document.getElementById('cv'+i).textContent=v;
+  try{localStorage.setItem('lmega_ctrl',JSON.stringify(CTRL.map(function(c){return c[1]})))}catch(e){}}
+renderCtrl();
+var lab=document.getElementById('touchLab'),lctx=lab.getContext('2d'),drawing=false,lastPt=null,startPt=null,startT=0,dist=0,swipes=0,taps=0;
+function labSize(){var r=lab.getBoundingClientRect();lab.width=r.width*2;lab.height=520;lctx.lineCap='round';lctx.lineJoin='round';}
+function labPos(e){var r=lab.getBoundingClientRect(),t=e.touches?e.touches[0]:e;
+  var x=(t.clientX-r.left)*2,y=(t.clientY-r.top)*2;
+  if(startPt){var k=0.5+CTRL[0][1]/100;x=startPt.x+(x-startPt.x)*k;y=startPt.y+(y-startPt.y)*k;}
+  return{x:x,y:y};}
+lab.addEventListener('touchstart',function(e){e.preventDefault();if(!lab.width||lab.width<10)labSize();
+  drawing=true;startPt=null;lastPt=labPos(e);startPt=lastPt;startT=performance.now();dist=0;
+  lctx.fillStyle='#ff0028';lctx.beginPath();lctx.arc(lastPt.x,lastPt.y,3+CTRL[1][1]/12,0,7);lctx.fill();},{passive:false});
+lab.addEventListener('touchmove',function(e){e.preventDefault();if(!drawing)return;var pt=labPos(e);
+  dist+=Math.hypot(pt.x-lastPt.x,pt.y-lastPt.y);
+  lctx.strokeStyle='#ff3355';lctx.lineWidth=2+CTRL[2][1]/14;
+  lctx.beginPath();lctx.moveTo(lastPt.x,lastPt.y);lctx.lineTo(pt.x,pt.y);lctx.stroke();lastPt=pt;},{passive:false});
+lab.addEventListener('touchend',function(e){e.preventDefault();if(!drawing)return;drawing=false;startPt=null;
+  var dt=(performance.now()-startT)/1000;
+  if(dist<24&&dt<0.35){taps++;document.getElementById('labTaps').textContent=taps;}
+  else{swipes++;document.getElementById('labSwipes').textContent=swipes;
+    document.getElementById('labSpeed').textContent=dt>0?Math.round(dist/2/dt):0;}},{passive:false});
+function clearLab(){lctx.clearRect(0,0,lab.width,lab.height);swipes=0;taps=0;
+  document.getElementById('labSwipes').textContent=0;document.getElementById('labTaps').textContent=0;document.getElementById('labSpeed').textContent=0;}
+function wifiFetch(url,opts){return fetch(url,opts).catch(function(){var o=opts||{};o.mode='no-cors';return fetch(url,o)});}
+async function runWifi(){
+  var st=document.getElementById('wifiStatus'),bar=document.getElementById('wifiBar'),fill=bar.querySelector('i');
+  bar.style.display='block';fill.style.width='15%';st.textContent='Checking ping…';
+  try{
+    var pings=[];
+    for(var i=0;i<3;i++){var t0=performance.now();
+      await wifiFetch('https://speed.cloudflare.com/__down?bytes=0&r='+Math.random(),{cache:'no-store'});
+      pings.push(performance.now()-t0);}
+    var ping=Math.round(Math.min.apply(null,pings));
+    document.getElementById('wifiPing').textContent=ping;
+    fill.style.width='45%';st.textContent='Testing download…';
+    var bytes=5000000,t1=performance.now();
+    var resp=await wifiFetch('https://speed.cloudflare.com/__down?bytes='+bytes+'&r='+Math.random(),{cache:'no-store'});
+    try{await resp.arrayBuffer()}catch(e){}
+    var down=(bytes*8/((performance.now()-t1)/1000)/1000000);
+    document.getElementById('wifiDown').textContent=down.toFixed(1);
+    fill.style.width='75%';st.textContent='Testing upload…';
+    var upBytes=1000000,payload=new Blob([new Uint8Array(upBytes)]),t2=performance.now();
+    await wifiFetch('https://speed.cloudflare.com/__up',{method:'POST',body:payload,cache:'no-store'});
+    var up=(upBytes*8/((performance.now()-t2)/1000)/1000000);
+    document.getElementById('wifiUp').textContent=up.toFixed(1);
+    fill.style.width='100%';
+    st.textContent=ping<40?'WiFi Boost done ✓ Great ping for Free Fire.':ping<80?'WiFi Boost done ✓ Playable ping.':'WiFi Boost done ✓ High ping — apply the tips below.';
+    document.getElementById('wifiTips').style.display='block';
+  }catch(e){st.textContent='No internet connection. Connect to WiFi and try again.';}
+  setTimeout(function(){bar.style.display='none';fill.style.width='0'},1000);
+}
 </script>
 </body>
 </html>
