@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build-ipa
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: macos-15
@@ -27,6 +31,8 @@ jobs:
           for px in 40 58 60 80 87 120 180; do sips -z $px $px LMEGAFF/Assets.xcassets/AppIcon.appiconset/icon-1024.png --out LMEGAFF/Assets.xcassets/AppIcon.appiconset/icon-$px.png; done
           mv LaunchLogoContents.json LMEGAFF/Assets.xcassets/LaunchLogo.imageset/Contents.json
           cp LMEGAFF/Assets.xcassets/AppIcon.appiconset/icon-1024.png LMEGAFF/Assets.xcassets/LaunchLogo.imageset/launch-logo.png
+          for spec in "20x20 40" "29x29 58" "40x40 80" "60x60 120"; do set -- $spec; sips -z $2 $2 LMEGAFF/Assets.xcassets/AppIcon.appiconset/icon-1024.png --out LMEGAFF/AppIcon$1@2x.png; done
+          for spec in "20x20 60" "29x29 87" "40x40 120" "60x60 180"; do set -- $spec; sips -z $2 $2 LMEGAFF/Assets.xcassets/AppIcon.appiconset/icon-1024.png --out LMEGAFF/AppIcon$1@3x.png; done
 
       - name: Install XcodeGen
         run: brew install xcodegen
